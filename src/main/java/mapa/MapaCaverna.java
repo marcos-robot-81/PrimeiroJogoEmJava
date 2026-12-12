@@ -46,6 +46,14 @@ public class MapaCaverna extends MapaBase {
         // Descida para a Masmorra (Norte)
         corredorV(98, 4, 22, 5, ' ');
 
+        // Morcegos gigantes e itens perdidos na caverna
+        colocar(100, 240, 'B');
+        colocar(50, 190, 'B');
+        colocar(144, 162, 'B');
+        colocar(100, 52, 'B');
+        colocar(60, 195, '?');
+        colocar(144, 95, '?');
+
         colocar(100, 294, PORTAL_ANTERIOR);
         colocar(100, 4, PORTAL_PROXIMO);
     }

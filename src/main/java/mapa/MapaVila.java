@@ -20,6 +20,11 @@ public class MapaVila extends MapaBase {
         retangulo(96, 234, 104, 240, '~');
         colocar(100, 237, '*');
 
+        // NPC Mercador na praça da vila (logo acima do início) e item no chão para testar
+        colocar(104, 246, 'V');
+        colocar(95, 248, '?');
+        colocar(100, 180, '?');
+
         // Casas da vila (oeste e leste da praça)
         casa(55, 222, 16, 10, 70, 227); // Estalagem
         casa(55, 238, 16, 10, 70, 243); // Ferraria

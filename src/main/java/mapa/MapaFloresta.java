@@ -45,6 +45,13 @@ public class MapaFloresta extends MapaBase {
         colocar(130, 100, '*');
         colocar(140, 90, '$');
 
+        // Ladrões e itens caídos pela floresta
+        colocar(100, 250, 'L');
+        colocar(62, 185, 'L');
+        colocar(132, 70, 'L');
+        colocar(80, 221, '?');
+        colocar(62, 120, '?');
+
         // Portais de entrada (Sul -> Vila) e saída (Norte -> Castelo)
         colocar(100, 294, PORTAL_ANTERIOR);
         colocar(100, 4, PORTAL_PROXIMO);

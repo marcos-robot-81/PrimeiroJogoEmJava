@@ -77,6 +77,13 @@ public class MapaMasmorra extends MapaBase {
         colocar(100, 19, '$');
         colocar(105, 20, '$');
 
+        // Guardas da masmorra (Morcegos e Ladrões) e itens no chão
+        colocar(100, 185, 'B');
+        colocar(85, 185, 'L');
+        colocar(115, 185, 'B');
+        colocar(100, 145, 'L');
+        colocar(90, 275, '?');
+
         // Saída de retorno para a Caverna (Sul)
         colocar(100, 293, PORTAL_ANTERIOR);
     }

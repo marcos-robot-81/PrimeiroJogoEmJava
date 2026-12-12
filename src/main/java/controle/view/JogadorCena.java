@@ -27,19 +27,19 @@ public class JogadorCena implements Cena {
     public boolean processarEntrada(String acao, View view) {
         return switch (acao) {
             case "UP" -> {
-                estado.moverJogador(0, -1);
+                estado.moverJogador(0, -1, view);
                 yield true;
             }
             case "DOWN" -> {
-                estado.moverJogador(0, 1);
+                estado.moverJogador(0, 1, view);
                 yield true;
             }
             case "LEFT" -> {
-                estado.moverJogador(-1, 0);
+                estado.moverJogador(-1, 0, view);
                 yield true;
             }
             case "RIGHT" -> {
-                estado.moverJogador(1, 0);
+                estado.moverJogador(1, 0, view);
                 yield true;
             }
             case "QUIT" -> {

@@ -41,20 +41,20 @@ public class HudCena implements Cena {
         int posBotao = Math.max(col + 1, largura - botaoInventario.length());
         buffer.escreverTexto(posBotao, 0, botaoInventario, Cores.CIANO + Cores.NEGRITO);
 
-        // Barra inferior: Mapa, posição e controles
+        // Barra inferior: Mapa, posição e avisos
         buffer.preencherRetangulo(0, altura - 1, largura, 1, ' ', Cores.RESET);
-        String rodape = aviso.isEmpty()
-                ? " " + estado.getMapa().getNome() + " (" + estado.getJogadorX() + "," + estado.getJogadorY() + ") | Setas/WASD: Mover | M: Menu | Q: Sair"
-                : " " + aviso;
-        buffer.escreverTexto(0, altura - 1, rodape, aviso.isEmpty() ? Cores.BRANCO : Cores.AMARELO);
+        String msg = estado.getAviso();
+        String rodape = msg.isEmpty()
+                ? " " + estado.getMapa().getNome() + " (" + estado.getJogadorX() + "," + estado.getJogadorY() + ") | Setas/WASD: Mover | I: Inventário | M: Menu | Q: Sair"
+                : " " + msg;
+        buffer.escreverTexto(0, altura - 1, rodape, msg.isEmpty() ? Cores.BRANCO : Cores.AMARELO + Cores.NEGRITO);
     }
 
     @Override
     public boolean processarEntrada(String acao, View view) {
-        aviso = "";
         return switch (acao) {
             case "INVENTARIO" -> {
-                aviso = "[Em breve] Inventário será aberto na Camada 3!";
+                view.definirCamada(3, new InventarioCena(estado));
                 yield true;
             }
             case "MENU" -> {

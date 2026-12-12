@@ -44,9 +44,10 @@ public class MapaCena implements Cena {
             case '.' -> Cores.VERDE;
             case '~' -> Cores.AZUL + Cores.NEGRITO;
             case 'H', '=', '+' -> Cores.AMARELO;
-            case '*', '$' -> Cores.AMARELO + Cores.NEGRITO;
+            case '*', '$', '?' -> Cores.AMARELO + Cores.NEGRITO;
+            case 'V' -> Cores.ROXO + Cores.NEGRITO;
             case '>', '<' -> Cores.CIANO + Cores.NEGRITO;
-            case 'D', '!' -> Cores.VERMELHO + Cores.NEGRITO;
+            case 'D', 'L', 'B', '!' -> Cores.VERMELHO + Cores.NEGRITO;
             default -> Cores.BRANCO;
         };
     }

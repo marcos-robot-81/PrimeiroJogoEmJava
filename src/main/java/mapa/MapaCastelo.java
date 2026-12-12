@@ -48,6 +48,13 @@ public class MapaCastelo extends MapaBase {
         // Passagem secreta atrás do trono para a Caverna
         corredorV(99, 4, 27, 3, ' ');
 
+        // Mercador viajante no pátio, Ladrões e itens no castelo
+        colocar(106, 250, 'V');
+        colocar(100, 175, 'L');
+        colocar(100, 130, 'L');
+        colocar(100, 60, 'L');
+        colocar(90, 155, '?');
+
         colocar(100, 294, PORTAL_ANTERIOR);
         colocar(100, 4, PORTAL_PROXIMO);
     }
