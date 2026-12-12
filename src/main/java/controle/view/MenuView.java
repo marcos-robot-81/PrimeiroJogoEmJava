@@ -1,179 +1,169 @@
 package controle.view;
 
-import org.jline.keymap.BindingReader;
-import org.jline.keymap.KeyMap;
-import org.jline.terminal.Terminal;
-import org.jline.terminal.TerminalBuilder;
+public class MenuView implements Cena {
+    private final boolean modoSobreposicao;
+    private final String[] opcoes;
+    private int selecionado = 0;
+    private String mensagem = "";
 
-import java.io.IOException;
-import java.io.PrintWriter;
+    public MenuView() {
+        this(false);
+    }
 
-public class MenuView {
-    private static final String[] OPCOES = {
-            "Novo Jogo (Criar Personagem)",
-            "Explorar (Masmorra / Floresta)",
-            "Ver Itens",
-            "Sair"
-    };
-
-    private static final String LIMPAR_TELA = "\u001B[2J\u001B[H";
-    private static final String ESCONDER_CURSOR = "\u001B[?25l";
-    private static final String MOSTRAR_CURSOR = "\u001B[?25h";
-
-    public void iniciar() {
-        try (Terminal terminal = TerminalBuilder.builder().system(true).build()) {
-            terminal.enterRawMode();
-            PrintWriter out = terminal.writer();
-            BindingReader reader = new BindingReader(terminal.reader());
-            KeyMap<String> keyMap = criarKeyMap();
-
-            int selecionado = 0;
-            String mensagem = "";
-            boolean rodando = true;
-
-            out.print(ESCONDER_CURSOR);
-            out.flush();
-
-            try {
-                while (rodando) {
-                    desenharMenu(terminal, out, selecionado, mensagem);
-                    String acao = reader.readBinding(keyMap);
-
-                    if (acao == null) {
-                        continue;
-                    }
-
-                    switch (acao) {
-                        case "UP" -> {
-                            selecionado = (selecionado - 1 + OPCOES.length) % OPCOES.length;
-                            mensagem = "";
-                        }
-                        case "DOWN" -> {
-                            selecionado = (selecionado + 1) % OPCOES.length;
-                            mensagem = "";
-                        }
-                        case "ENTER" -> {
-                            switch (selecionado) {
-                                case 0 -> mensagem = Cores.VERDE + "[Em breve] Tela de criação de personagem!" + Cores.RESET;
-                                case 1 -> mensagem = Cores.CIANO + "[Em breve] Exploração (Masmorra, Floresta...)" + Cores.RESET;
-                                case 2 -> mensagem = Cores.AMARELO + "[Em breve] Inventário e Banco de Itens!" + Cores.RESET;
-                                case 3 -> rodando = false;
-                            }
-                        }
-                        case "QUIT" -> rodando = false;
-                    }
-                }
-            } finally {
-                out.print(LIMPAR_TELA + MOSTRAR_CURSOR);
-                out.println(Cores.ROXO + "Até a próxima, aventureiro!" + Cores.RESET);
-                out.flush();
-            }
-        } catch (IOException e) {
-            System.err.println("Erro ao inicializar o terminal: " + e.getMessage());
+    public MenuView(boolean modoSobreposicao) {
+        this.modoSobreposicao = modoSobreposicao;
+        if (modoSobreposicao) {
+            this.opcoes = new String[]{
+                    "Voltar ao Mapa",
+                    "Ver Itens",
+                    "Menu Principal",
+                    "Sair do Jogo"
+            };
+        } else {
+            this.opcoes = new String[]{
+                    "Novo Jogo (Escolher Classe)",
+                    "Ver Itens",
+                    "Sair"
+            };
         }
     }
 
-    private KeyMap<String> criarKeyMap() {
-        KeyMap<String> keyMap = new KeyMap<>();
-        keyMap.bind("UP", "\u001B[A", "\u001BOA", "w", "W", "k");
-        keyMap.bind("DOWN", "\u001B[B", "\u001BOB", "s", "S", "j");
-        keyMap.bind("ENTER", "\r", "\n");
-        keyMap.bind("QUIT", "q", "Q");
-        return keyMap;
-    }
+    @Override
+    public void renderizar(TelaBuffer buffer) {
+        int larguraTela = buffer.getLargura();
+        int alturaTela = buffer.getAltura();
 
-    private void desenharMenu(Terminal terminal, PrintWriter out, int selecionado, String mensagem) {
-        int larguraTela = terminal.getWidth() > 0 ? terminal.getWidth() : 80;
-        int alturaTela = terminal.getHeight() > 0 ? terminal.getHeight() : 24;
+        if (!modoSobreposicao) {
+            desenharDragaoFundo(buffer);
+        }
 
-        int larguraCaixa = Math.min(Math.max(44, larguraTela - 10), 60);
+        int larguraCaixa = Math.min(Math.max(42, larguraTela - 10), 54);
+        int alturaCaixa = 7 + opcoes.length + (mensagem.isEmpty() ? 0 : 2);
+
+        int x = Math.max(0, (larguraTela - larguraCaixa) / 2);
+        int yCentral = Math.max(0, (alturaTela - alturaCaixa) / 2);
+        int y = modoSobreposicao
+                ? yCentral
+                : Math.min(Math.max(0, alturaTela - alturaCaixa - 2), yCentral + 5);
         int larguraInterna = larguraCaixa - 2;
 
-        // Altura aproximada do bloco: borda + titulo + divisor + opcoes + divisor + ajuda + mensagem
-        int alturaConteudo = 7 + OPCOES.length + (mensagem.isEmpty() ? 0 : 2);
-        int espacoTopo = Math.max(0, (alturaTela - alturaConteudo) / 2);
-        int margemEsquerda = Math.max(0, (larguraTela - larguraCaixa) / 2);
-        String pad = " ".repeat(margemEsquerda);
+        buffer.desenharCaixa(x, y, larguraCaixa, alturaCaixa, Cores.AMARELO + Cores.NEGRITO);
 
-        StringBuilder sb = new StringBuilder();
-        sb.append(LIMPAR_TELA);
-        sb.append("\n".repeat(espacoTopo));
+        String titulo = modoSobreposicao ? "MENU (PAUSA)" : "DERROTE O DRAGÃO";
+        int tituloX = x + 1 + Math.max(0, (larguraInterna - titulo.length()) / 2);
+        buffer.escreverTexto(tituloX, y + 1, titulo, Cores.VERMELHO + Cores.NEGRITO);
 
-        // Topo da caixa
-        sb.append(pad).append(Cores.AMARELO).append(Cores.NEGRITO)
-          .append("╔").append("═".repeat(larguraInterna)).append("╗")
-          .append(Cores.RESET).append("\n");
+        for (int dx = 1; dx < larguraCaixa - 1; dx++) {
+            buffer.escrever(x + dx, y + 2, '─', Cores.AMARELO);
+        }
 
-        // Título centralizado
-        String titulo = "DERROTE O DRAGÃO";
-        sb.append(pad).append(Cores.AMARELO).append("║").append(Cores.RESET)
-          .append(Cores.VERMELHO).append(Cores.NEGRITO)
-          .append(centralizarTexto(titulo, larguraInterna))
-          .append(Cores.RESET)
-          .append(Cores.AMARELO).append("║").append(Cores.RESET).append("\n");
-
-        // Divisor
-        sb.append(pad).append(Cores.AMARELO)
-          .append("╠").append("═".repeat(larguraInterna)).append("╣")
-          .append(Cores.RESET).append("\n");
-
-        // Linha em branco
-        sb.append(pad).append(Cores.AMARELO).append("║").append(Cores.RESET)
-          .append(" ".repeat(larguraInterna))
-          .append(Cores.AMARELO).append("║").append(Cores.RESET).append("\n");
-
-        // Opções
-        for (int i = 0; i < OPCOES.length; i++) {
+        for (int i = 0; i < opcoes.length; i++) {
             boolean ativo = (i == selecionado);
-            String prefixo = ativo ? "  ▶ " : "    ";
-            String texto = prefixo + OPCOES[i];
-            String linhaFormatada = ajustarLargura(texto, larguraInterna);
-
-            sb.append(pad).append(Cores.AMARELO).append("║").append(Cores.RESET);
-            if (ativo) {
-                sb.append(Cores.VERDE).append(Cores.NEGRITO).append(linhaFormatada).append(Cores.RESET);
-            } else {
-                sb.append(Cores.BRANCO).append(linhaFormatada).append(Cores.RESET);
-            }
-            sb.append(Cores.AMARELO).append("║").append(Cores.RESET).append("\n");
+            String texto = (ativo ? " ▶ " : "   ") + opcoes[i];
+            String cor = ativo ? (Cores.VERDE + Cores.NEGRITO) : Cores.BRANCO;
+            buffer.escreverTexto(x + 2, y + 4 + i, texto, cor);
         }
 
-        // Linha em branco
-        sb.append(pad).append(Cores.AMARELO).append("║").append(Cores.RESET)
-          .append(" ".repeat(larguraInterna))
-          .append(Cores.AMARELO).append("║").append(Cores.RESET).append("\n");
-
-        // Rodapé da caixa
-        sb.append(pad).append(Cores.AMARELO).append(Cores.NEGRITO)
-          .append("╚").append("═".repeat(larguraInterna)).append("╝")
-          .append(Cores.RESET).append("\n");
-
-        // Dica de controles
-        String dica = "Use ↑/↓ (ou W/S) e Enter • Q para sair";
-        sb.append(pad).append(Cores.CIANO).append(centralizarTexto(dica, larguraCaixa)).append(Cores.RESET).append("\n");
-
-        // Mensagem de status (se houver)
         if (!mensagem.isEmpty()) {
-            sb.append("\n").append(pad).append(mensagem).append("\n");
+            buffer.escreverTexto(x + 2, y + 5 + opcoes.length, mensagem, Cores.CIANO);
         }
 
-        out.print(sb);
-        out.flush();
+        String dica = "↑/↓: Navegar • Enter: Selecionar • Q: Sair";
+        int dicaX = x + Math.max(0, (larguraCaixa - dica.length()) / 2);
+        buffer.escreverTexto(dicaX, y + alturaCaixa, dica, Cores.CIANO);
     }
 
-    private String centralizarTexto(String texto, int largura) {
-        if (texto.length() >= largura) {
-            return texto.substring(0, largura);
+    private void desenharDragaoFundo(TelaBuffer buffer) {
+        String[] dragao = {
+                "                                                 /===-_---~~~~~~~~~------____  ",
+                "                                                |===-~___                _,-'  ",
+                "                 -==\\\\                         `//~\\\\   ~~~~`---.___.-~~      ",
+                "             ______-==|                         | |  \\\\           _-~`        ",
+                "       __--~~~  ,-/-==\\\\                        | |   `\\        ,'            ",
+                "    _-~       /'    |  \\\\                      / /      \\      /              ",
+                "  .'        /       |   \\\\                   /' /        \\   /'               ",
+                " /  ____  /         |    \\`\\.__/-~~ ~ \\ _ _/'  /          \\/'                 ",
+                "/-'~    ~~~~~---__  |     ~-/~         ( )   /'        _--~`                  ",
+                "                  \\_|      /        _)   ;  ),   __--~~                       ",
+                "                    '~~--_/      _-~/-  / \\   '-~ \\                           ",
+                "                   {\\__--_/}    / \\\\_>- )<__\\      \\                          ",
+                "                   /'   (_/  _-~  | |__>--<__|      |                         ",
+                "                  |0  0 _/) )-~     | |__>--<__|      |                       ",
+                "                  / /~ ,_/       / /__>---<__/      |                         ",
+                "                 o o _//        /-~_>---<__-~      /                          ",
+                "                 (^(~          /~_>---<__-      _-~                           ",
+                "                ,/|           /__>--<__/     _-~                              ",
+                "             ,//('(          |__>--<__|     /                  .----_         ",
+                "            ( ( '))          |__>--<__|    |                 /' _---_~\\       ",
+                "         `-)) )) (           |__>--<__|    |               /'  /     ~\\`\\     ",
+                "        ,/,'//( (             \\__>--<__\\    \\            /'  //        ||     ",
+                "      ,( ( ((, ))              ~-__>--<_~-_  ~--____---~' _/'/        /'      ",
+                "    `~/  )` ) ,/|                 ~-_~>--<_/-__       __-~ _/                 ",
+                "  ._-~//( )/ )) `                    ~~-'_/_/ /~~~~~~~__--~                   ",
+                "   ;'( ')/ ,)(                              ~~~~~~~~~~                        ",
+                "  ' ') '( (/                                                                  "
+        };
+
+        int larguraArte = dragao[0].length();
+        int alturaArte = dragao.length;
+        int inicioX = (buffer.getLargura() - larguraArte) / 2;
+        int inicioY = Math.max(0, (buffer.getAltura() - alturaArte) / 2 - 5);
+
+        for (int i = 0; i < alturaArte; i++) {
+            String linha = dragao[i];
+            for (int j = 0; j < linha.length(); j++) {
+                char c = linha.charAt(j);
+                if (c != ' ') {
+                    String cor = (c == '0' || c == 'o' || c == '~') ? Cores.AMARELO : Cores.VERMELHO;
+                    buffer.escrever(inicioX + j, inicioY + i, c, cor);
+                }
+            }
         }
-        int esq = (largura - texto.length()) / 2;
-        int dir = largura - texto.length() - esq;
-        return " ".repeat(esq) + texto + " ".repeat(dir);
     }
 
-    private String ajustarLargura(String texto, int largura) {
-        if (texto.length() >= largura) {
-            return texto.substring(0, largura);
+    @Override
+    public boolean processarEntrada(String acao, View view) {
+        switch (acao) {
+            case "UP" -> {
+                selecionado = (selecionado - 1 + opcoes.length) % opcoes.length;
+                mensagem = "";
+            }
+            case "DOWN" -> {
+                selecionado = (selecionado + 1) % opcoes.length;
+                mensagem = "";
+            }
+            case "ENTER" -> executarOpcao(view);
+            case "MENU", "QUIT" -> {
+                if (modoSobreposicao) {
+                    view.limparCamada(3);
+                } else {
+                    view.encerrar();
+                }
+            }
         }
-        return texto + " ".repeat(largura - texto.length());
+        return true;
+    }
+
+    private void executarOpcao(View view) {
+        if (modoSobreposicao) {
+            switch (selecionado) {
+                case 0 -> view.limparCamada(3);
+                case 1 -> mensagem = "[Em breve] Inventário!";
+                case 2 -> {
+                    view.limparTodasCamadas();
+                    view.definirCamada(0, new MenuView(false));
+                }
+                case 3 -> view.encerrar();
+            }
+        } else {
+            switch (selecionado) {
+                case 0 -> {
+                    view.limparTodasCamadas();
+                    view.definirCamada(0, new SelecaoClasseCena());
+                }
+                case 1 -> mensagem = "[Em breve] Banco de Itens!";
+                case 2 -> view.encerrar();
+            }
+        }
     }
 }

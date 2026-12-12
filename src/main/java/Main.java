@@ -1,8 +1,9 @@
 import controle.view.MenuView;
+import controle.view.View;
 
 public class Main {
     public static void main(String[] args) {
-        MenuView menu = new MenuView();
-        menu.iniciar();
+        View view = new View();
+        view.iniciar(new MenuView());
     }
 }
