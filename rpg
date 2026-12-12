@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+CMD="${1:-run}"
+
+do_build() {
+    mkdir -p target/classes
+    mapfile -t SOURCES < <(find src/main/java -name "*.java")
+    javac --release 25 -encoding UTF-8 -cp "lib/*" -d target/classes "${SOURCES[@]}"
+}
+
+case "$CMD" in
+    clean)
+        rm -rf target
+        echo "[rpg] target removido."
+        ;;
+    build)
+        do_build
+        echo "[rpg] Compilado com sucesso."
+        ;;
+    run)
+        do_build
+        java --enable-native-access=ALL-UNNAMED -Dfile.encoding=UTF-8 -cp "target/classes:src/main/resources:lib/*" Main
+        ;;
+    *)
+        echo "Uso: ./rpg [run|build|clean]"
+        exit 1
+        ;;
+esac
